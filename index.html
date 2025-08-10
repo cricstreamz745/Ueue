@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Live Scoreboard</title>
+<style>
+  body {
+    background: #000;
+    color: #fff;
+    margin: 0;
+    font-family: Arial, sans-serif;
+  }
+  .scoreboard {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #111;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .team {
+    display: flex;
+    align-items: center;
+  }
+  .team img {
+    height: 50px;
+    margin-right: 10px;
+  }
+  .score {
+    font-size: 2em;
+    font-weight: bold;
+  }
+  .middle {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.5em;
+  }
+  .bottom-bar {
+    display: flex;
+    justify-content: space-between;
+    background: #222;
+    padding: 5px;
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="scoreboard">
+  <!-- Top -->
+  <div class="top-bar">
+    <div class="team">
+      <img id="batTeamLogo" src="">
+      <span id="batTeamName"></span>
+    </div>
+    <div class="score" id="batScore"></div>
+  </div>
+
+  <!-- Middle -->
+  <div class="middle">
+    CRR: <span id="crr"></span> | Target: <span id="target"></span>
+  </div>
+
+  <!-- Bottom -->
+  <div class="bottom-bar">
+    <div>Batsman 1: <span id="bat1"></span></div>
+    <div>Batsman 2: <span id="bat2"></span></div>
+    <div>Bowler: <span id="bowler"></span></div>
+  </div>
+</div>
+
+<script>
+  async function fetchData() {
+    const res = await fetch("https://cy-8i38.onrender.com/raw?url=https://cmc2.sportskeeda.com/live-cricket-score/trent-rockets-(men)-vs-northern-superchargers-(men)-match-8-10-august-2025/ajax");
+    const data = await res.json();
+
+    let batting = data.score_strip.find(t => t.currently_batting);
+    let bowling = data.score_strip.find(t => !t.currently_batting);
+
+    document.getElementById("batTeamLogo").src = batting.team_flag;
+    document.getElementById("batTeamName").textContent = batting.name;
+    document.getElementById("batScore").textContent = batting.score;
+    document.getElementById("crr").textContent = batting.run_rate || "-";
+    document.getElementById("target").textContent = bowling.score || "-";
+
+    // Optional: You can map batsmen/bowler here if API has detailed current players
+    document.getElementById("bat1").textContent = "Loading...";
+    document.getElementById("bat2").textContent = "Loading...";
+    document.getElementById("bowler").textContent = "Loading...";
+  }
+
+  fetchData();
+  setInterval(fetchData, 15000); // Refresh every 15 seconds
+</script>
+
+</body>
+</html>
